@@ -214,6 +214,7 @@ def attendance_list(session, event_id: int):
         .eq("event_id", event_id)
         .eq("user_data.event_id", event_id)
     )
+    event = Event.get_one(Event.select(session["auth"]).eq("id", event_id))
     earliest = min([g.arrived for g in guests if g.arrived] or [datetime.now(TIMEZONE)])
     latest = max([g.left for g in guests if g.left] or [datetime.now(TIMEZONE)])
     end = (latest - earliest).total_seconds()
@@ -253,7 +254,7 @@ def attendance_list(session, event_id: int):
     header = [
         "Goście",
     ]
-    if any(i["paid"] for i in sorted_guests):
+    if event.price:
         header.append("Opłacone")
     header.extend(["Od", "Nazwa"])
     if any(i["companions"] for i in sorted_guests):
@@ -281,6 +282,16 @@ def attendance_list(session, event_id: int):
                     "Dodaj", submit=False, hx_post=f"/tickets/attendance/{event_id}/add", cls="btn" + mu.ButtonT.accent
                 ),
             ),
+            mui.DivHStacked(
+                f"Opłacono {len([i['paid'] for i in sorted_guests if i['paid']]) * event.price}",
+                mui.Progress(
+                    value=len([i["paid"] for i in sorted_guests if i["paid"]]),
+                    max=len(sorted_guests) - 1,
+                ),
+                f"z kwoty {event.price * (len(sorted_guests) - 1)}",
+            )
+            if event.price
+            else None,
         ),
         mui.TableFromDicts(
             header,

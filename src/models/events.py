@@ -96,7 +96,7 @@ class Event(Base):
     private: bool | None = None
     form: NotSerializable[Form | None] = None
     kind: NotSerializable[str | None] = None
-    price: NotSerializable[float | None] = None
+    price: float | None = None
     details: NotSerializable[str | None] = None
 
     def __post_init__(self):
