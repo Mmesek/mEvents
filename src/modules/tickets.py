@@ -256,7 +256,7 @@ def attendance_list(session, event_id: int):
     if any(i["paid"] for i in sorted_guests):
         header.append("Opłacone")
     header.extend(["Od", "Nazwa"])
-    if any(i["left"] for i in sorted_guests):
+    if any(i["companions"] for i in sorted_guests):
         header.append("Do")
     if all(i["left"] for i in sorted_guests):
         header.append("Feedback")
