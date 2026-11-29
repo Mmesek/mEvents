@@ -334,7 +334,7 @@ def attendance_list(session, event_id: int):
                         )
                     ),
                     "Opłacone": (
-                        mui.UkIcon("check")
+                        g["paid"].astimezone(TIMEZONE).strftime("%m/%d %H:%M")
                         if g["paid"]
                         else mu.Button(
                             mui.UkIcon("credit-card"),
